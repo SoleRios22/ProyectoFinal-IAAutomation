@@ -52,12 +52,12 @@
           "mappingMode": "defineBelow",
           "value": {
             "Nombre_Comprador": "={{ $json.From.split('<')[0].trim() }}",
-            "Cantidad": 0,
             "Email": "={{ $json.From.split('<')[1].replace('>', '') }}",
             "Mensaje_Orignal": "={{ $json.snippet }}",
             "Estado": "Pendiente",
             "Fecha": "= {{ $now }}",
-            "Gmail_ID": "={{ $json.id }}"
+            "Gmail_ID": "={{ $json.id }}",
+            "Cantidad": 0
           },
           "matchingColumns": [],
           "schema": [
@@ -312,7 +312,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Analizá este mensaje de un comprador y devolvé SOLO este JSON:\n{ \"categoria_hacienda\": \"\", \"cantidad_estimada\": 0, \"zona\": \"\", \"prioridad\": \"VIP\" | \"Standard\", \"datos_completos\": true | false, \"resumen\": \"\" }\nCriterio VIP: cantidad_estimada > 50 o el mensaje menciona urgencia, exportación o pago de contado. Si falta categoria_hacienda o cantidad_estimada, datos_completos = false.\nMensaje del comprador: {{ $json.fields.Mensaje_Orignal }}",
+        "text": "=Analizá este mensaje de un comprador y devolvé SOLO este JSON:\n{ \"categoria_hacienda\": \"\", \"cantidad_estimada\": 0, \"zona\": \"\", \"prioridad\": \"VIP\" | \"Standard\", \"datos_completos\": true | false, \"resumen\": \"\" }\n\nEl campo categoria_hacienda debe ser EXACTAMENTE una de estas opciones (siempre en singular, con mayúscula inicial, sin agregar texto extra): Novillo, Vaquillona, Vaca, Ternero, Toro. Mapeá lo que dice el comprador a la opción más cercana de esta lista (si el mensaje dice la categoría en plural o en minúscula, igual devolvé la versión singular y capitalizada de la lista). Si el mensaje no deja clara la categoría, dejalo vacío.\n\nCriterio VIP: cantidad_estimada > 50 o el mensaje menciona urgencia, exportación o pago de contado. Si falta categoria_hacienda o cantidad_estimada, datos_completos = false.\n\nMensaje del comprador: {{ $json.fields.Mensaje_Orignal }}",
         "messages": {
           "messageValues": [
             {
@@ -377,7 +377,7 @@
                 },
                 "conditions": [
                   {
-                    "leftValue": "={{ $json.parse_error }}",
+                    "leftValue": "={{ $('Code in JavaScript').item.json.parse_error }}",
                     "rightValue": true,
                     "operator": {
                       "type": "boolean",
@@ -402,7 +402,7 @@
                 "conditions": [
                   {
                     "id": "d179c263-6063-4b6e-9be7-beaaae1c4d48",
-                    "leftValue": "={{ $json.prioridad }}",
+                    "leftValue": "={{ $('Code in JavaScript').item.json.prioridad }}",
                     "rightValue": "VIP",
                     "operator": {
                       "type": "string",
@@ -447,7 +447,7 @@
       "type": "n8n-nodes-base.switch",
       "typeVersion": 3.4,
       "position": [
-        1328,
+        1536,
         0
       ],
       "id": "11c1b701-d181-4378-8cce-a82f5b01fc1d",
@@ -480,7 +480,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        1536,
+        1744,
         192
       ],
       "id": "4731f342-9e62-4751-b524-53f35cf4a952",
@@ -734,7 +734,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        1648,
+        1856,
         368
       ],
       "id": "d23e2c4e-1d8f-4b2e-9c58-8732cd3c4b00",
@@ -751,7 +751,7 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3.2,
       "position": [
-        1984,
+        2192,
         -48
       ],
       "id": "fe4fb934-cf5a-4fe6-97a9-aa54571cb7ad",
@@ -766,7 +766,7 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2576,
+        2784,
         -48
       ],
       "id": "a38c0704-f3b9-4754-8311-139d39552f77",
@@ -790,7 +790,7 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2192,
+        2400,
         -48
       ],
       "id": "60971f92-4c2c-4cf3-af1c-4a31590bf579",
@@ -1055,7 +1055,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        2400,
+        2608,
         -48
       ],
       "id": "4b895cee-2cea-4625-80a3-db17fdf24df2",
@@ -1075,13 +1075,13 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"channel\": \"C0BL7TFGMU5\",\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*Nueva consulta {{ $json.prioridad }}*\\n{{ $json.categoria_hacienda }} x {{ $json.cantidad_estimada }} cabezas\\nZona: {{ $json.zona }}\\nComprador: {{ $('Create a record').item.json.fields.Nombre_Comprador }}\\nResumen: {{ $json.resumen_ia }}\"\n      }\n    },\n    {\n      \"type\": \"actions\",\n      \"elements\": [\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"✅ Aprobar\" },\n          \"style\": \"primary\",\n          \"value\": \"approve_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"approve_action\"\n        },\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"❌ Rechazar\" },\n          \"style\": \"danger\",\n          \"value\": \"reject_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"reject_action\"\n        }\n      ]\n    }\n  ]\n}",
+        "jsonBody": "={\n  \"channel\": \"C0BL7TFGMU5\",\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*Nueva consulta {{ $('Code in JavaScript').item.json.prioridad }}*\\n{{ $('Code in JavaScript').item.json.categoria_hacienda }} x {{ $('Code in JavaScript').item.json.cantidad_estimada }} cabezas\\nZona: {{ $('Code in JavaScript').item.json.zona }}\\nComprador: {{ $('Create a record').item.json.fields.Nombre_Comprador }}\\nResumen: {{ $('Code in JavaScript').item.json.resumen_ia }}\"\n      }\n    },\n    {\n      \"type\": \"actions\",\n      \"elements\": [\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"✅ Aprobar\" },\n          \"style\": \"primary\",\n          \"value\": \"approve_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"approve_action\"\n        },\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"❌ Rechazar\" },\n          \"style\": \"danger\",\n          \"value\": \"reject_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"reject_action\"\n        }\n      ]\n    }\n  ]\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1584,
+        1792,
         -16
       ],
       "id": "a3aa2b57-aa47-4a3a-99b5-99ba5f0fc502",
@@ -1101,13 +1101,13 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"channel\": \"C0BL7TFGMU5\",\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*Nueva consulta {{ $json.prioridad }}*\\n{{ $json.categoria_hacienda }} x {{ $json.cantidad_estimada }} cabezas\\nZona: {{ $json.zona }}\\nComprador: {{ $('Create a record').item.json.fields.Nombre_Comprador }}\\nResumen: {{ $json.resumen_ia }}\"\n      }\n    },\n    {\n      \"type\": \"actions\",\n      \"elements\": [\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"✅ Aprobar\" },\n          \"style\": \"primary\",\n          \"value\": \"approve_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"approve_action\"\n        },\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"❌ Rechazar\" },\n          \"style\": \"danger\",\n          \"value\": \"reject_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"reject_action\"\n        }\n      ]\n    }\n  ]\n}",
+        "jsonBody": "={\n  \"channel\": \"C0BL7TFGMU5\",\n  \"blocks\": [\n    {\n      \"type\": \"section\",\n      \"text\": {\n        \"type\": \"mrkdwn\",\n        \"text\": \"*Nueva consulta {{ $('Code in JavaScript').item.json.prioridad }}*\\n{{ $('Code in JavaScript').item.json.categoria_hacienda }} x {{ $('Code in JavaScript').item.json.cantidad_estimada }} cabezas\\nZona: {{ $('Code in JavaScript').item.json.zona }}\\nComprador: {{ $('Create a record').item.json.fields.Nombre_Comprador }}\\nResumen: {{ $('Code in JavaScript').item.json.resumen_ia }}\"\n      }\n    },\n    {\n      \"type\": \"actions\",\n      \"elements\": [\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"Aprobar\" },\n          \"value\": \"approve_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"approve_action\"\n        },\n        {\n          \"type\": \"button\",\n          \"text\": { \"type\": \"plain_text\", \"text\": \"Rechazar\" },\n          \"value\": \"reject_{{ $('Create a record').item.json.id }}\",\n          \"action_id\": \"reject_action\"\n        }\n      ]\n    }\n  ]\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.4,
       "position": [
-        1760,
+        1968,
         128
       ],
       "id": "69c4e141-88aa-4ef6-9dc4-ce824fc1befd",
@@ -1147,7 +1147,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.3,
       "position": [
-        2784,
+        2992,
         -48
       ],
       "id": "604b84da-e140-44ad-aaf6-195987053aa0",
@@ -1416,7 +1416,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        3200,
+        3408,
         -112
       ],
       "id": "6d82d231-1625-48b4-92bf-7c4b0b7d4ea7",
@@ -1691,7 +1691,7 @@
       "type": "n8n-nodes-base.airtable",
       "typeVersion": 2.2,
       "position": [
-        2992,
+        3200,
         48
       ],
       "id": "d89c8a8c-65e2-45ce-baec-f06d8b05a196",
@@ -1764,7 +1764,7 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.2,
       "position": [
-        2992,
+        3200,
         -112
       ],
       "id": "9ce78490-e58a-438e-a05f-ddcead116c7c",
@@ -1774,6 +1774,298 @@
         "gmailOAuth2": {
           "id": "HdzjDojqkwO6VB0h",
           "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "base": {
+          "__rl": true,
+          "value": "app8GYDdoOPtwtTfA",
+          "mode": "list",
+          "cachedResultName": "Triage compradores de hacienda",
+          "cachedResultUrl": "https://airtable.com/app8GYDdoOPtwtTfA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUJ9HD1GMnSDFqx",
+          "mode": "list",
+          "cachedResultName": "Consultas",
+          "cachedResultUrl": "https://airtable.com/app8GYDdoOPtwtTfA/tblUJ9HD1GMnSDFqx"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Estado": "Procesado por IA",
+            "id": "={{ $('Create a record').item.json.id }}",
+            "Cantidad": "={{ $json.cantidad_estimada }}",
+            "Prioridad": "={{ $json.prioridad }}",
+            "Categoria_Hacienda": "={{ $json.categoria_hacienda }}",
+            "Zona_Origen": "={{ $json.zona }}",
+            "Mensaje_Orignal": "={{ $('Create a record').item.json.fields.Mensaje_Orignal }}",
+            "Resumen_IA": "={{ $json.resumen_ia }}",
+            "Nombre_Comprador": "={{ $('Create a record').item.json.fields.Nombre_Comprador }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": true,
+              "removed": false
+            },
+            {
+              "id": "Nombre_Comprador",
+              "displayName": "Nombre_Comprador",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Telefono",
+              "displayName": "Telefono",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Categoria_Hacienda",
+              "displayName": "Categoria_Hacienda",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Novillo",
+                  "value": "Novillo"
+                },
+                {
+                  "name": "Vaquillona",
+                  "value": "Vaquillona"
+                },
+                {
+                  "name": "Vaca",
+                  "value": "Vaca"
+                },
+                {
+                  "name": "Ternero",
+                  "value": "Ternero"
+                },
+                {
+                  "name": "Toro",
+                  "value": "Toro"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Cantidad",
+              "displayName": "Cantidad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Zona_Origen",
+              "displayName": "Zona_Origen",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje_Orignal",
+              "displayName": "Mensaje_Orignal",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resumen_IA",
+              "displayName": "Resumen_IA",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Prioridad",
+              "displayName": "Prioridad",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "VIP",
+                  "value": "VIP"
+                },
+                {
+                  "name": "Standard",
+                  "value": "Standard"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Estado",
+              "displayName": "Estado",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Pendiente",
+                  "value": "Pendiente"
+                },
+                {
+                  "name": "Procesado por IA",
+                  "value": "Procesado por IA"
+                },
+                {
+                  "name": "Esperando Aprobacion",
+                  "value": "Esperando Aprobacion"
+                },
+                {
+                  "name": "Aprobado por Humano",
+                  "value": "Aprobado por Humano"
+                },
+                {
+                  "name": "Enviado",
+                  "value": "Enviado"
+                },
+                {
+                  "name": "Error",
+                  "value": "Error"
+                },
+                {
+                  "name": "Rechazado",
+                  "value": "Rechazado"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Link_Cliente",
+              "displayName": "Link_Cliente",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Errores",
+              "displayName": "Errores",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resume_URL",
+              "displayName": "Resume_URL",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Gmail_ID",
+              "displayName": "Gmail_ID",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        1328,
+        0
+      ],
+      "id": "47a8d89f-ac3c-477f-896e-2985da6b83f1",
+      "name": "Update record4",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "fnOGZdsnEuWg9RUL",
+          "name": "Airtable-Triage Hacienda"
         }
       }
     }
@@ -1828,7 +2120,7 @@
       "main": [
         [
           {
-            "node": "Switch",
+            "node": "Update record4",
             "type": "main",
             "index": 0
           }
@@ -1988,6 +2280,17 @@
           }
         ]
       ]
+    },
+    "Update record4": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": false,
@@ -1999,7 +2302,7 @@
     "errorWorkflow": "ZzGaaxZbT1v2xlQw",
     "callerPolicy": "workflowsFromSameOwner"
   },
-  "versionId": "81714def-3b01-4b8c-8999-f8aaa48d882f",
+  "versionId": "99118a2c-30fa-4481-992c-588c45ceee21",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "ba38f315fefe7eebc3d8987a90a74c36010be435526975fb02651e3fe2fe68c5"

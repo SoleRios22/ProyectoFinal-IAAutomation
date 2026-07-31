@@ -1,0 +1,142 @@
+{
+  "name": "Recibir Aprobacion Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "slack-interactivity",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b1bf85c3-4117-4148-ad91-9c6359529eed",
+      "name": "Webhook",
+      "webhookId": "c6b1d37b-f87a-4f5e-93ee-ec41b0521aa5"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body; const payload = JSON.parse(body.payload); const value = payload.actions[0].value; const [accion, recordId] = value.split('_'); return [{ json: { accion, recordId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "1d2b8c0d-b0e7-4dfd-90b4-face43d70a7f",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "base": {
+          "__rl": true,
+          "value": "app8GYDdoOPtwtTfA",
+          "mode": "list",
+          "cachedResultName": "Triage compradores de hacienda",
+          "cachedResultUrl": "https://airtable.com/app8GYDdoOPtwtTfA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUJ9HD1GMnSDFqx",
+          "mode": "list",
+          "cachedResultName": "Consultas",
+          "cachedResultUrl": "https://airtable.com/app8GYDdoOPtwtTfA/tblUJ9HD1GMnSDFqx"
+        },
+        "id": "={{ $json.recordId }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "449cfd8e-dd63-40d7-aa05-22239c37dc2a",
+      "name": "Get a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "fnOGZdsnEuWg9RUL",
+          "name": "Airtable-Triage Hacienda"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "= {{ $json.fields.Resume_URL }}",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "accion",
+              "value": "={{ $('Code in JavaScript').item.json.accion }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        624,
+        0
+      ],
+      "id": "dfbc5622-bf18-49cf-b2d5-37a567f1029a",
+      "name": "HTTP Request"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Get a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a record": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "99520e85-6d75-4466-9eb7-8ff204af92a2",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ba38f315fefe7eebc3d8987a90a74c36010be435526975fb02651e3fe2fe68c5"
+  },
+  "nodeGroups": [],
+  "id": "FfDMKOhtMOyQzXfr",
+  "tags": []
+}

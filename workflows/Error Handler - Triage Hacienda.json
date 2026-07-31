@@ -1,0 +1,172 @@
+{
+  "name": "Error Handler - Triage Hacienda",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "91c85024-4918-4a42-b9d8-c14cb030f388",
+      "name": "Error Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "create",
+        "base": {
+          "__rl": true,
+          "value": "app8GYDdoOPtwtTfA",
+          "mode": "list",
+          "cachedResultName": "Triage compradores de hacienda",
+          "cachedResultUrl": "https://airtable.com/app8GYDdoOPtwtTfA"
+        },
+        "table": {
+          "__rl": true,
+          "value": "tblUdr9yN1i3gbTal",
+          "mode": "list",
+          "cachedResultName": "Errores",
+          "cachedResultUrl": "https://airtable.com/app8GYDdoOPtwtTfA/tblUdr9yN1i3gbTal"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Resuelto": false,
+            "Fecha": "= {{ $now }}",
+            "Modulo_Fallido": "= {{ $json.workflow.name }} ",
+            "Mensaje_Error": "= {{ $json.execution.error.message }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Fecha",
+              "displayName": "Fecha",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Modulo_Fallido",
+              "displayName": "Modulo_Fallido",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Mensaje_Error",
+              "displayName": "Mensaje_Error",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "options",
+              "options": [
+                {
+                  "name": "Todo",
+                  "value": "Todo"
+                },
+                {
+                  "name": "In progress",
+                  "value": "In progress"
+                },
+                {
+                  "name": "Done",
+                  "value": "Done"
+                }
+              ],
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Resuelto",
+              "displayName": "Resuelto",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "Consulta_Vinculada",
+              "displayName": "Consulta_Vinculada",
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true,
+              "display": true,
+              "type": "array",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.airtable",
+      "typeVersion": 2.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "94e4707e-3a05-4476-afaa-9e0b5924a84a",
+      "name": "Create a record",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "fnOGZdsnEuWg9RUL",
+          "name": "Airtable-Triage Hacienda"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Error Trigger": {
+      "main": [
+        [
+          {
+            "node": "Create a record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "ccc50447-93c3-4108-ad59-531c880ad63f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "ba38f315fefe7eebc3d8987a90a74c36010be435526975fb02651e3fe2fe68c5"
+  },
+  "nodeGroups": [],
+  "id": "ZzGaaxZbT1v2xlQw",
+  "tags": []
+}
